@@ -20,6 +20,20 @@ public class MainActivity extends Activity {
         String userId = intent.getStringExtra("userId");
         readNote(fileName);
         findUser(userId);
+        readStoredAttachment();
+    }
+
+    private String readStoredAttachment() {
+        SQLiteDatabase db = openOrCreateDatabase("attachments.db", MODE_PRIVATE, null);
+        Cursor cursor = db.rawQuery("SELECT path FROM attachments LIMIT 1", null);
+        String storedPath = cursor.moveToFirst() ? cursor.getString(0) : "";
+        cursor.close();
+        File attachment = new File(getFilesDir(), storedPath);
+        try (BufferedReader reader = new BufferedReader(new FileReader(attachment))) {
+            return reader.readLine();
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     private String readNote(String fileName) {
